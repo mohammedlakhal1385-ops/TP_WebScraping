@@ -1,15 +1,21 @@
 import requests 
-url = "https://books.toscrape.com/" 
-response = requests.get(url, timeout=15) 
-print("Code HTTP :", response.status_code) 
-print("URL finale :", response.url) 
-print("Type de contenu :", response.headers.get("Content-Type")) 
-print("Taille du contenu :", len(response.text)) 
+url = "https://books.toscrape.com/"
+try:
+    headers = {"User-Agent": "TP-WebScraping-Etudiant/1.0 (usage pedagogique)"} 
+    response = requests.get(url, headers=headers, timeout=15) 
+    response.raise_for_status() 
+    html = response.text
+    print(response.headers)
 
-print("\nLes 500 premiers caractères :")
-print(response.text[:500])
+    print("Content-Type :", response.headers.get("Content-Type"))
+    print("Content-Length :", response.headers.get("Content-Length"))
+    print("Last-Modified :", response.headers.get("Last-Modified"))
 
-print("\nType de response.text :", type(response.text))
-print("Type de response.content :", type(response.content))
+except requests.exceptions.Timeout:
+    print("Délai dépassé.")
 
-print("\nEncodage :", response.encoding)
+except requests.exceptions.HTTPError as e:
+    print("Erreur HTTP :", e)
+
+except requests.exceptions.RequestException as e:
+    print("Erreur réseau :", e)
