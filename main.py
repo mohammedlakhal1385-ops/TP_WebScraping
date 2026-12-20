@@ -1,6 +1,8 @@
 import requests 
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import time
+
 
 
 url = "https://books.toscrape.com/"
@@ -80,6 +82,58 @@ try:
 
     print("Livres extraits :", len(livres))
     print(livres[0])
+
+    print("Identifier la page suivante")
+
+    lien_suivant = soup.select_one("li.next a")
+    if lien_suivant:
+        url_suivante = urljoin(response.url, lien_suivant.get("href"))
+        print(url_suivante)
+    else:
+        print("Aucune page suivante.") 
+
+    print ("Automatiser la pagination")
+    HEADERS = {"User-Agent": "TP-WebScraping-Etudiant/1.0"}
+    def recuperer_page(url):
+        reponse = requests.get(url, headers=HEADERS, timeout=15)
+        reponse.raise_for_status()
+        return BeautifulSoup(reponse.text, "html.parser"), reponse.url
+    url_courante = "https://books.toscrape.com/"
+    tous_les_livres = []
+    nb_pages = 0
+    while url_courante and nb_pages < 2:
+        soup_page, url_finale = recuperer_page(url_courante)
+        nb_pages += 1
+        for carte in soup_page.select("article.product_pod"):
+            tous_les_livres.append(extraire_livre(carte, url_finale))
+        suivant = soup_page.select_one("li.next a")
+        url_courante = urljoin(url_finale, suivant.get("href")) if suivant else None
+        time.sleep(1)
+    print("Pages parcourues :", nb_pages)
+    print("Livres collectés :", len(tous_les_livres))
+
+    print ("Nettoyage du prix")
+
+    def convertir_prix(prix_texte):
+        try:
+            valeur = prix_texte.replace("£", "").strip()
+            return float(valeur)
+        except (ValueError, AttributeError):
+            return None
+    print("Conversion de la note ")
+    def convertir_note(note):
+        correspondance_notes = {
+        "One": 1,
+        "Two": 2,
+        "Three": 3,
+        "Four": 4,
+        "Five": 5
+    }
+
+        return correspondance_notes.get(note)
+    
+
+
 
 
     
