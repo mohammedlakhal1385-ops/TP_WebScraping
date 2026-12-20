@@ -54,6 +54,32 @@ try:
     url_image = urljoin(response.url, image.get("src"))
     texte_alt = image.get("alt", "")
     print(url_image, texte_alt)
+    print ("5")
+    def extraire_livre(carte, page_url):
+        titre_el = carte.select_one("h3 a")
+        prix_el = carte.select_one(".price_color")
+        dispo_el = carte.select_one(".availability")
+        note_el = carte.select_one("p.star-rating")
+        image_el = carte.select_one("img")
+        classes_note = note_el.get("class", []) if note_el else []
+        note = next((c for c in classes_note if c != "star-rating"), None)
+        return {
+       "titre": titre_el.get("title", "").strip() if titre_el else "",
+       "prix": prix_el.get_text(strip=True) if prix_el else "",
+       "disponibilite": dispo_el.get_text(" ", strip=True) if dispo_el else "",
+       "note": note or "",
+       "url_fiche": urljoin(page_url, titre_el.get("href")) if titre_el else "",
+       "url_image": urljoin(page_url, image_el.get("src")) if image_el else ""
+    }
+
+
+    livres = []
+
+    for carte in soup.select("article.product_pod"):
+        livres.append(extraire_livre(carte, response.url))
+
+    print("Livres extraits :", len(livres))
+    print(livres[0])
 
 
     
