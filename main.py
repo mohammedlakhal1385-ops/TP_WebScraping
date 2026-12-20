@@ -9,10 +9,10 @@ try:
     html = response.text
     soup = BeautifulSoup(response.text, "html.parser")
 
-    print(soup.title)
-    print(soup.title.get_text(strip=True))
-    print(soup.h1)
-
+    premier_article = soup.find("article") 
+    articles = soup.find_all("article") 
+    print("Nombre de cartes :", len(articles)) 
+    print(articles[0].prettify()) 
 except requests.exceptions.Timeout:
     print("Délai dépassé.")
 
