@@ -290,11 +290,12 @@ try:
 
     print("Nombre de livres sélectionnés :", len(livres_filtres))
 
-    # ============================================================
-    # PARTIE 5 : EXPORTATION DES RESULTATS DANS DES FICHIERS CSV
-    # ============================================================
+    
+# ============================================================
+# PARTIE 5 : EXPORTATION DES RESULTATS DANS LES FICHIERS CSV
+# ============================================================
 
-    # Définir les colonnes à enregistrer dans les fichiers CSV
+# Définir les colonnes du fichier CSV
     champs = [
         "titre",
         "prix",
@@ -306,37 +307,38 @@ try:
         "url_image"
     ]
 
-    # Exporter les livres filtrés dans un fichier CSV
-    with open("high_rated_books.csv", "w", newline="", encoding="utf-8-sig") as fichier:
+# Exporter les livres filtrés
+    with open("data/high_rated_books.csv", "w", newline="", encoding="utf-8-sig") as fichier:
 
         writer = csv.DictWriter(
             fichier,
             fieldnames=champs,
+            delimiter=";",
             extrasaction="ignore"
         )
 
         writer.writeheader()
         writer.writerows(livres_filtres)
 
-    print("\nFichier high_rated_books.csv créé.")
+    print("Fichier high_rated_books.csv créé .")
 
-    # Créer le dossier data s'il n'existe pas
+# Créer le dossier data s'il n'existe pas
     os.makedirs("data", exist_ok=True)
 
-    # Exporter tous les livres collectés dans books.csv
+# Exporter tous les livres collectés
     with open("data/books.csv", "w", newline="", encoding="utf-8-sig") as fichier:
 
         writer = csv.DictWriter(
             fichier,
             fieldnames=champs,
+            delimiter=";",
             extrasaction="ignore"
         )
-
-        # Écrire les noms des colonnes puis les données des livres
         writer.writeheader()
         writer.writerows(tous_les_livres)
 
     print("Export terminé : data/books.csv")
+
 
 
 # ============================================================
