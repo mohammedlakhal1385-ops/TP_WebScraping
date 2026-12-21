@@ -1,0 +1,13 @@
+===== RAPPORT DE WEBSCRAPING =====
+Site : Books to Scrape
+Date de collecte : 21/12/2026 16:09
+Nombre de pages visitées : 50
+Nombre total de livres : 1000
+Prix moyen : 35.07 £
+
+Répartition des notes :
+Note 1 : 226 livres
+Note 2 : 196 livres
+Note 3 : 203 livres
+Note 4 : 179 livres
+Note 5 : 196 livres

@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import time
+import csv
 from urllib.parse import urlparse
 
 
@@ -114,13 +115,17 @@ try:
     print("Livres collectés :", len(tous_les_livres))
 
     print ("Nettoyage du prix")
-
+    import re
     def convertir_prix(prix_texte):
-        try:
-            valeur = prix_texte.replace("£", "").strip()
-            return float(valeur)
-        except (ValueError, AttributeError):
+        if not isinstance(prix_texte, str):
             return None
+
+        correspondance = re.search(r"\d+(?:\.\d+)?", prix_texte)
+
+        if correspondance:
+             return float(correspondance.group())
+
+        return None
     print("Conversion de la note ")
     def convertir_note(note):
         correspondance_notes = {
@@ -137,9 +142,77 @@ try:
     for livre in tous_les_livres:
         livre["prix_num"] = convertir_prix(livre["prix"])
         livre["note_num"] = convertir_note(livre["note"])
+    
 
     print("Exemple après nettoyage :")
     print(tous_les_livres[0])
+
+
+    print("Nombre total de livres :", len(tous_les_livres))
+
+    prix_valides = [
+        livre["prix_num"]
+        for livre in tous_les_livres
+        if livre["prix_num"] is not None
+    ]
+    if prix_valides:
+        print("Prix minimum :", min(prix_valides))
+        print("Prix maximum :", max(prix_valides))
+        print("Prix moyen :", round(sum(prix_valides) / len(prix_valides), 2))
+    else:
+        print("Aucun prix valide.")
+    print("\nNombre de livres par note :")
+
+    for note in range(1, 6):
+        nombre = sum(
+            1 for livre in tous_les_livres
+            if livre["note_num"] == note
+        )
+        print(f"Note {note} : {nombre} livres")
+
+    disponibles = sum(
+        1 for livre in tous_les_livres
+        if "In stock" in livre["disponibilite"]
+    )
+
+    indisponibles = sum(
+        1 for livre in tous_les_livres
+        if "Out of stock" in livre["disponibilite"]
+    )
+
+    print("\nDisponibilité :")
+    print("Livres disponibles :", disponibles)
+    print("Livres indisponibles :", indisponibles)
+
+
+    print("\n===== EXERCICE 1 : FILTRAGE =====")
+
+    livres_filtres = []
+
+    for livre in tous_les_livres:
+
+        if livre["note_num"] is not None and livre["prix_num"] is not None:
+
+            if livre["note_num"] >= 4 and livre["prix_num"] < 30:
+                 livres_filtres.append(livre)
+
+    print("Nombre de livres sélectionnés :", len(livres_filtres))
+
+# Exporter les livres filtrés
+    with open("high_rated_books.csv", "w", newline="", encoding="utf-8-sig") as fichier:
+
+        writer = csv.DictWriter(
+            fichier,
+            fieldnames=champs,
+            extrasaction="ignore"
+        )
+
+        writer.writeheader()
+        writer.writerows(livres_filtres)
+
+    print("Fichier high_rated_books.csv créé.")
+
+
     import csv
     import os
     os.makedirs("data", exist_ok=True)
